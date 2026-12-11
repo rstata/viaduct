@@ -1,0 +1,107 @@
+formatVersion: 1
+obligations:
+  - id: symbolic-resolver-instance
+    signature: symbolic-resolver-instance
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 2
+  - id: list-symbolic-resolver-instance
+    signature: list-symbolic-resolver-instance
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 2
+  - id: equal-symbolic-arguments
+    signature: equal-symbolic-arguments
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 3
+  - id: object-path-variable-owner
+    signature: object-path-variable-owner
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 3
+  - id: provider-variable-owner
+    signature: provider-variable-owner
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 2
+  - id: nested-variable-use
+    signature: nested-variable-use
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 2
+  - id: passive-descendant-variable-use
+    signature: passive-descendant-variable-use
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 2
+  - id: mixed-binding-sources
+    signature: mixed-binding-sources
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 3
+  - id: nested-provider-path
+    signature: nested-provider-path
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 2
+  - id: abstract-provider-path
+    signature: abstract-provider-path
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 2
+  - id: null-provider-intermediate
+    signature: null-provider-intermediate
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 3
+  - id: error-provider-intermediate
+    signature: error-provider-intermediate
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 3
+  - id: multiple-object-path-owners
+    signature: multiple-object-path-owners
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 2
+  - id: object-path-owner-dependency
+    signature: object-path-owner-dependency
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 3
+  - id: great-grandparent-parent-demand
+    signature: great-grandparent-parent-demand
+    scope: WHOLE_RESULT
+    minimumCases: 25
+    minimumRegistries: 5
+    minimumSchemas: 5
+    priority: 2

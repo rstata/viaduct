@@ -52,6 +52,14 @@ import viaduct.graphql.schema.ViaductSchema
 internal suspend fun runResolutionBroadStress(
     resolverCoroutineContext: CoroutineContext,
     requiredSignatures: Set<ResolutionStructuralSignature>,
+    requiredObligations: Set<ResolutionCoverageObligation> =
+        requiredSignatures.mapTo(linkedSetOf()) { signature ->
+            ResolutionCoverageObligation(
+                id = signature.name.lowercase().replace('_', '-'),
+                signature = signature,
+                scope = ResolutionCoverageScope.WHOLE_RESULT,
+            )
+        },
     propertyProfile: String,
     counts: TestCaseCount,
     config: Config,
@@ -130,6 +138,7 @@ internal suspend fun runResolutionBroadStress(
         MutableMap<Set<ParentVariableSource>, Int> = linkedMapOf()
     val parentCoverageLock = Any()
     val observedSignatures: MutableSet<ResolutionStructuralSignature> = linkedSetOf()
+    val coverageObligations = ResolutionCoverageObligationLedger(requiredObligations)
     val parentFocusedReport =
         parentFocusedReportSlices.takeIf { slices -> slices > 0 }?.let { slices ->
             ParentFocusedCoverageReport(counts.schemas, slices)
@@ -398,12 +407,26 @@ internal suspend fun runResolutionBroadStress(
                 )
                 val occurrences: List<RegisteredResolverOccurrence> =
                     result.registeredResolverOccurrences(operation, operation.world.resolverRegistry)
-                observedSignatures +=
+                val caseSignatures =
                     resolutionStructuralSignatures(
                         occurrences = occurrences,
                         witness = witness,
                         registry = testCase.registry,
                     )
+                observedSignatures += caseSignatures
+                val coordinates = requireNotNull(testCase.coordinates)
+                coverageObligations.record(
+                    evidence =
+                        caseSignatures.mapTo(linkedSetOf()) { signature ->
+                            ResolutionCoverageEvidence(
+                                signature = signature,
+                                scope = ResolutionCoverageScope.WHOLE_RESULT,
+                                scopeId = "result",
+                            )
+                        },
+                    coordinates = coordinates,
+                    registryId = "${coordinates.schemaIndex}:${coordinates.registryIndex}",
+                )
                 resolverApplications += witness.applications.size
                 activatedRootFieldReferenceFallbacks +=
                     witness.applications.count { application ->
@@ -541,10 +564,10 @@ internal suspend fun runResolutionBroadStress(
         assertEquals(run.expectedCases, resolutionCalls)
         assertEquals(run.expectedCases, completedCases)
         run.assertAggregate(
-            observedSignatures.containsAll(requiredSignatures),
-            "Resolution profile $propertyProfile missed required signatures: " +
-                "${requiredSignatures - observedSignatures}; " +
-                "observed=$observedSignatures",
+            runCatching(coverageObligations::requireSatisfied).isSuccess,
+            "Resolution profile $propertyProfile missed required coverage obligations: " +
+                runCatching(coverageObligations::requireSatisfied).exceptionOrNull()?.message +
+                "; observed signatures=$observedSignatures",
         )
         if (config[SometimesPassiveFieldWeight] > 0.0) {
             run.assertAggregate(
@@ -766,6 +789,7 @@ internal suspend fun runResolutionBroadStress(
                 "distinctMaterializedParentFields=${materializedParentFields.size}, " +
                 "materializedParentFieldDepths=$materializedParentFieldDepths, " +
                 "signatures=$observedSignatures, " +
+                "coverageObligations=${coverageObligations.render()}, " +
                 "elapsedMillis=${(System.nanoTime() - startedAt) / 1_000_000}",
         )
     }

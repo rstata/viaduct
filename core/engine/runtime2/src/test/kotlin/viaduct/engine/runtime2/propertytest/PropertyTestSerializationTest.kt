@@ -6,8 +6,26 @@ import kotlin.test.assertTrue
 import viaduct.engine.runtime2.arbitrary.Config
 import viaduct.engine.runtime2.arbitrary.GeneratorConfigData
 import viaduct.engine.runtime2.arbitrary.TestCaseCount
+import viaduct.engine.runtime2.resolution.ResolutionCoverageScope
 
 class PropertyTestSerializationTest {
+    @Test
+    fun `coverage obligation yaml defines support requirements used by the broad suite`() {
+        val catalog = ResolutionCoverageObligationCatalog.load()
+        val campaign =
+            PropertyTestJson.readResource<PropertyTestCampaignConfigFile>(
+                "/viaduct/engine/runtime2/property-tests/campaigns/resolution-broad-campaign-v1.json",
+            )
+
+        assertTrue(campaign.profiles.flatMap { profile -> profile.requiredCoverage }.all(catalog.ids::contains))
+        val mixedBindings = catalog["mixed-binding-sources"]
+        assertEquals(ResolutionCoverageScope.WHOLE_RESULT, mixedBindings.scope)
+        assertEquals(25, mixedBindings.minimumCases)
+        assertEquals(5, mixedBindings.minimumRegistries)
+        assertEquals(5, mixedBindings.minimumSchemas)
+        assertEquals(3, mixedBindings.priority)
+    }
+
     @Test
     fun `launcher layer serializes generator data`() {
         val data = GeneratorConfigData.from("default", Config.default)

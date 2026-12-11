@@ -9,7 +9,6 @@ import viaduct.engine.runtime2.arbitrary.Config
 import viaduct.engine.runtime2.arbitrary.ResolverTestCaseCoordinate
 import viaduct.engine.runtime2.arbitrary.ResolverTestExecution
 import viaduct.engine.runtime2.resolution.ResolutionDispatcherFactory
-import viaduct.engine.runtime2.resolution.ResolutionStructuralSignature
 import viaduct.engine.runtime2.resolution.configuredResolutionThreadCount
 import viaduct.engine.runtime2.resolution.runResolutionBroadStress
 
@@ -173,6 +172,7 @@ private fun interface PropertyTestSubject {
 
 private object ResolutionBroadCorrectnessSubject : PropertyTestSubject {
     const val id = RESOLUTION_BROAD_CORRECTNESS_SUBJECT_ID
+    private val coverageObligations by lazy(ResolutionCoverageObligationCatalog::load)
 
     override suspend fun execute(
         run: PropertyTestRunConfig,
@@ -183,8 +183,9 @@ private object ResolutionBroadCorrectnessSubject : PropertyTestSubject {
     ): Int =
         runResolutionBroadStress(
             resolverCoroutineContext = resolverCoroutineContext,
-            requiredSignatures =
-                run.requiredCoverage.mapTo(linkedSetOf(), ::structuralSignature),
+            requiredSignatures = emptySet(),
+            requiredObligations =
+                run.requiredCoverage.mapTo(linkedSetOf(), coverageObligations::get),
             propertyProfile = propertyProfile,
             counts = run.counts,
             config = config,
@@ -192,13 +193,3 @@ private object ResolutionBroadCorrectnessSubject : PropertyTestSubject {
             execution = execution,
         )
 }
-
-internal fun ResolutionStructuralSignature.wireId(): String = name.lowercase().replace('_', '-')
-
-private fun structuralSignature(id: String): ResolutionStructuralSignature =
-    ResolutionStructuralSignature.entries.singleOrNull { signature ->
-        signature.wireId() == id
-    } ?: error(
-        "Unknown Resolution coverage signature $id; signatures=" +
-            ResolutionStructuralSignature.entries.map(ResolutionStructuralSignature::wireId),
-    )

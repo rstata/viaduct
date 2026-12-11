@@ -46,6 +46,7 @@ dependencies {
     add("supportImplementation", libs.kotest.property.jvm)
     add("supportImplementation", libs.kotest.assertions.core.jvm)
     add("supportImplementation", libs.jackson.module)
+    add("supportImplementation", libs.jackson.dataformat.yaml)
     add("supportImplementation", kotlin("test"))
 
     testImplementation(kotlin("test-junit5"))
